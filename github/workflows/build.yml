@@ -1,0 +1,14 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen
+      - run: xcodebuild -project NetAlet.xcodeproj -target NetAlet -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/out" build
+      - run: mkdir Payload && cp -R out/Release-iphoneos/NetAlet.app Payload/ && zip -r NetAlet.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetAlet
+          path: NetAlet.ipa
